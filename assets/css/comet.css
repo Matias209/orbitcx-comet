@@ -1,0 +1,101 @@
+/* =========================================================
+   COMET — Estilos propios del módulo
+   ---------------------------------------------------------
+   Lo general (colores, botones, tarjetas, tablas, menú) viene
+   de orbitcx-ui/v1/orbit.css. Acá solo está lo específico de
+   Comet. Todas las clases empiezan con "cm-".
+   ========================================================= */
+
+/* Separación entre los bloques de cada página */
+#contenido { display: grid; gap: 18px; align-content: start; min-width: 0; }
+
+.cm-ayuda { font-size: 13px; margin: 10px 0 0; }
+.cm-sub { display: block; color: var(--ox-muted); font-size: 12px; }
+
+/* ---------- SLA ---------- */
+.cm-sla { display: grid; gap: 4px; min-width: 120px; }
+.cm-sla small { font: 500 12px var(--ox-font-mono); white-space: nowrap; }
+
+/* ---------- Bandeja ---------- */
+.cm-filtros { display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 10px; }
+.cm-tabla { min-width: 900px; }
+.cm-tabla tbody tr[data-id] { cursor: pointer; }
+.cm-tabla a { text-decoration: none; }
+
+/* ---------- Detalle del ticket ---------- */
+.cm-ticket { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
+.cm-columna { display: grid; gap: 16px; min-width: 0; }
+.cm-descripcion { margin: 14px 0 0; font-size: 15px; }
+
+.cm-trayectoria { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 2px solid var(--ox-border); display: grid; gap: 14px; }
+.cm-evento { position: relative; font-size: 14px; }
+.cm-evento::before {
+  content: ""; position: absolute; left: -25px; top: 4px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--ox-surface); border: 2px solid var(--ox-faint);
+}
+.cm-evento.is-creado::before   { border-color: var(--ox-info); }
+.cm-evento.is-asignado::before { border-color: var(--ox-brand-2); }
+.cm-evento.is-escalado::before { border-color: var(--ox-danger); background: var(--ox-danger); }
+.cm-evento.is-comentario::before { border-color: var(--ox-accent); background: var(--ox-accent); }
+.cm-evento.is-interno > div:last-child {
+  background: color-mix(in srgb, var(--ox-warn) 10%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--ox-warn) 40%, transparent);
+  border-radius: 8px; padding: 6px 10px; margin-top: 4px;
+}
+.cm-evento-cabeza { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cm-evento-cabeza .ox-mono { color: var(--ox-faint); font-size: 12px; }
+
+.cm-comentar { display: grid; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--ox-border); }
+.cm-comentar textarea { resize: vertical; }
+.cm-check { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ox-muted); }
+
+.cm-gestion { display: grid; gap: 12px; }
+.cm-nebula {
+  display: flex; gap: 12px; align-items: center; text-decoration: none; color: var(--ox-text);
+  background: color-mix(in srgb, var(--ox-nebula) 10%, var(--ox-surface));
+  border-color: color-mix(in srgb, var(--ox-nebula) 35%, var(--ox-border));
+}
+.cm-nebula small { display: block; color: var(--ox-nebula); font: 500 11px var(--ox-font-mono); letter-spacing: .06em; }
+
+/* ---------- Nuevo ticket ---------- */
+.cm-aviso-nebula {
+  display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 12px;
+  background: color-mix(in srgb, var(--ox-nebula) 10%, var(--ox-surface));
+  border: 1px solid color-mix(in srgb, var(--ox-nebula) 35%, var(--ox-border));
+}
+.cm-aviso-nebula .ox-planet { width: 32px; height: 32px; }
+.cm-formulario { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 900px; }
+.cm-grupo { grid-column: 1 / -1; font: 500 11px var(--ox-font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ox-accent); }
+.cm-ancho { grid-column: 1 / -1; }
+
+/* ---------- Tablero ---------- */
+.cm-tablero { display: grid; grid-template-columns: repeat(5, minmax(200px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 8px; }
+.cm-columna-tablero {
+  background: var(--ox-bg-2); border: 1px solid var(--ox-border); border-radius: var(--ox-radius);
+  padding: 10px; display: grid; gap: 10px; align-content: start; min-height: 300px;
+}
+.cm-columna-tablero.is-destino { border-color: var(--ox-accent); background: color-mix(in srgb, var(--ox-accent) 8%, var(--ox-bg-2)); }
+.cm-columna-cabeza { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px; }
+.cm-tarjetas { display: grid; gap: 8px; }
+.cm-tarjeta {
+  display: grid; gap: 6px; padding: 12px; border-radius: 12px; cursor: grab;
+  background: var(--ox-surface); border: 1px solid var(--ox-border);
+  color: var(--ox-text); text-decoration: none; font-size: 13px;
+}
+.cm-tarjeta:hover { border-color: var(--ox-accent); }
+.cm-tarjeta.is-arrastrando { opacity: .5; }
+
+/* ---------- Reportes ---------- */
+.cm-fila-grafico { display: grid; grid-template-columns: 130px 1fr 64px; gap: 10px; align-items: center; padding: 6px 0; font-size: 13px; }
+.cm-fila-grafico b { text-align: right; font-size: 12px; }
+
+/* ---------- Pantallas chicas ---------- */
+@media (max-width: 1000px) {
+  .cm-ticket { grid-template-columns: 1fr; }
+  .cm-filtros { grid-template-columns: 1fr 1fr; }
+  .cm-filtros #fTexto { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .cm-formulario, .cm-filtros { grid-template-columns: 1fr; }
+  .cm-fila-grafico { grid-template-columns: 100px 1fr 56px; }
+}

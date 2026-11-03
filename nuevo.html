@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuevo ticket · Comet · OrbitCX</title>
+<link rel="icon" href="assets/img/favicon.svg">
+<!-- Estilos compartidos de la suite + estilos propios de Comet -->
+<link rel="stylesheet" href="../orbitcx-ui/v1/orbit.css">
+<link rel="stylesheet" href="assets/css/comet.css">
+<!-- Va en el <head> para aplicar el tema claro/oscuro antes de pintar la página -->
+<script src="../orbitcx-ui/v1/orbit.js"></script>
+</head>
+<body data-page="nuevo">
+<div class="ox-app">
+  <!-- El menú lateral lo arma comet.js -->
+  <aside class="ox-side" id="ox-side"></aside>
+  <main class="ox-main">
+    <div id="encabezado"></div>
+    <div id="contenido"></div>
+    <footer class="ox-footer" id="pie"></footer>
+  </main>
+</div>
+<!-- Orden: primero los datos, después las reglas, al final las páginas -->
+<script src="assets/js/comet-data.js"></script>
+<script src="assets/js/comet-tickets.js"></script>
+<script src="assets/js/comet.js"></script>
+</body>
+</html>
