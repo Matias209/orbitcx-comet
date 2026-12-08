@@ -43,9 +43,12 @@ function badgePrioridad(idPrioridad) {
   return `<span class="ox-badge ${prioridad.clase}">${esc(prioridad.nombre)}</span>`;
 }
 
-/* Categoría con su ícono, ej: [wifi] Técnico */
+/* Categoría con su ícono, ej: [wifi] Técnico.
+   Si un ticket guardado en el navegador tiene una categoría que ya no
+   existe en comet-data.js, se muestra su id con un ícono genérico en
+   lugar de romper toda la página. */
 function textoCategoria(idCategoria) {
-  const categoria = buscarCategoria(idCategoria);
+  const categoria = buscarCategoria(idCategoria) || { icon: 'ticket', nombre: idCategoria || 'Sin categoría' };
   return `<span class="cm-categoria">${icono(categoria.icon)}${esc(categoria.nombre)}</span>`;
 }
 
