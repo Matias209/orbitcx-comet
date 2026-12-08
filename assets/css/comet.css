@@ -1,101 +1,84 @@
 /* =========================================================
    COMET — Estilos propios del módulo
    ---------------------------------------------------------
-   Lo general (colores, botones, tarjetas, tablas, menú) viene
-   de orbitcx-ui/v1/orbit.css. Acá solo está lo específico de
-   Comet. Todas las clases empiezan con "cm-".
+   Lo general (vidrio, tarjetas, tablas, tablero, línea de
+   tiempo, formularios) viene de orbitcx-ui/v2/orbit.css.
+   Acá solo está lo específico de Comet. Todas las clases
+   empiezan con "cm-".
+
+   Orden: general, Bandeja, Ticket, Nuevo, Tablero, Reportes
+   y pantallas chicas.
    ========================================================= */
 
 /* Separación entre los bloques de cada página */
 #contenido { display: grid; gap: 18px; align-content: start; min-width: 0; }
 
-.cm-ayuda { font-size: 13px; margin: 10px 0 0; }
-.cm-sub { display: block; color: var(--ox-muted); font-size: 12px; }
+.cm-ayuda { margin: 12px 0 0; font-size: 12.5px; color: var(--ox-faint); }
+.cm-sub { display: block; color: var(--ox-muted); font-size: 12.5px; }
 
-/* ---------- SLA ---------- */
-.cm-sla { display: grid; gap: 4px; min-width: 120px; }
-.cm-sla small { font: 500 12px var(--ox-font-mono); white-space: nowrap; }
+/* Categoría con su ícono */
+.cm-categoria { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.cm-categoria .ox-icon { width: 15px; height: 15px; color: var(--ox-muted); }
+
+/* Barra de SLA con el texto abajo */
+.cm-sla { display: grid; gap: 5px; min-width: 120px; }
+.cm-sla small { font-size: 12px; white-space: nowrap; }
+
 
 /* ---------- Bandeja ---------- */
-.cm-filtros { display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 10px; }
-.cm-tabla { min-width: 900px; }
+.cm-tabla { min-width: 920px; }
 .cm-tabla tbody tr[data-id] { cursor: pointer; }
-.cm-tabla a { text-decoration: none; }
+
 
 /* ---------- Detalle del ticket ---------- */
-.cm-ticket { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
-.cm-columna { display: grid; gap: 16px; min-width: 0; }
-.cm-descripcion { margin: 14px 0 0; font-size: 15px; }
+.cm-descripcion { margin: 14px 0 0; font-size: 15px; line-height: 1.6; }
+.cm-trayectoria-titulo { margin: 26px 0 16px; padding-top: 18px; border-top: 1px solid var(--ox-line); }
+/* Cambios automáticos (estado, asignación): una línea, sin globo */
+.cm-evento-sistema { margin-top: 3px; font-size: 13px; color: var(--ox-muted); }
 
-.cm-trayectoria { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 2px solid var(--ox-border); display: grid; gap: 14px; }
-.cm-evento { position: relative; font-size: 14px; }
-.cm-evento::before {
-  content: ""; position: absolute; left: -25px; top: 4px; width: 12px; height: 12px; border-radius: 50%;
-  background: var(--ox-surface); border: 2px solid var(--ox-faint);
-}
-.cm-evento.is-creado::before   { border-color: var(--ox-info); }
-.cm-evento.is-asignado::before { border-color: var(--ox-brand-2); }
-.cm-evento.is-escalado::before { border-color: var(--ox-danger); background: var(--ox-danger); }
-.cm-evento.is-comentario::before { border-color: var(--ox-accent); background: var(--ox-accent); }
-.cm-evento.is-interno > div:last-child {
-  background: color-mix(in srgb, var(--ox-warn) 10%, transparent);
-  border: 1px dashed color-mix(in srgb, var(--ox-warn) 40%, transparent);
-  border-radius: 8px; padding: 6px 10px; margin-top: 4px;
-}
-.cm-evento-cabeza { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.cm-evento-cabeza .ox-mono { color: var(--ox-faint); font-size: 12px; }
+.cm-comentar { display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid var(--ox-line); }
+.cm-check { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ox-muted); cursor: pointer; }
+.cm-check input { accent-color: var(--ox-brand); }
 
-.cm-comentar { display: grid; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--ox-border); }
-.cm-comentar textarea { resize: vertical; }
-.cm-check { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ox-muted); }
+.cm-costado { display: grid; gap: 16px; min-width: 0; }
+.cm-gestion { display: grid; gap: 14px; }
+.cm-gestion .ox-card-head { margin-bottom: 0; }
+.cm-gestion .ox-props { padding-top: 12px; border-top: 1px solid var(--ox-line); }
 
-.cm-gestion { display: grid; gap: 12px; }
+/* Artículo sugerido de Nebula: el único lugar con el violeta de Nebula */
 .cm-nebula {
-  display: flex; gap: 12px; align-items: center; text-decoration: none; color: var(--ox-text);
-  background: color-mix(in srgb, var(--ox-nebula) 10%, var(--ox-surface));
-  border-color: color-mix(in srgb, var(--ox-nebula) 35%, var(--ox-border));
+  display: flex; gap: 14px; align-items: center; text-decoration: none; color: var(--ox-text);
+  box-shadow: inset 2px 0 0 var(--ox-nebula), inset 0 1px 0 var(--ox-shine);
+  transition: background .15s;
 }
-.cm-nebula small { display: block; color: var(--ox-nebula); font: 500 11px var(--ox-font-mono); letter-spacing: .06em; }
+.cm-nebula:hover { background: rgba(155, 140, 255, .08); }
+.cm-nebula > .ox-icon { width: 22px; height: 22px; color: var(--ox-nebula); }
+.cm-nebula small { display: block; font-size: 12px; color: var(--ox-muted); }
+.cm-nebula b { font-weight: 500; }
+
 
 /* ---------- Nuevo ticket ---------- */
-.cm-aviso-nebula {
-  display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 12px;
-  background: color-mix(in srgb, var(--ox-nebula) 10%, var(--ox-surface));
-  border: 1px solid color-mix(in srgb, var(--ox-nebula) 35%, var(--ox-border));
-}
-.cm-aviso-nebula .ox-planet { width: 32px; height: 32px; }
-.cm-formulario { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 900px; }
-.cm-grupo { grid-column: 1 / -1; font: 500 11px var(--ox-font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ox-accent); }
-.cm-ancho { grid-column: 1 / -1; }
+.cm-aviso-nebula { display: flex; gap: 12px; align-items: center; font-size: 13.5px; }
+.cm-aviso-nebula .ox-icon { color: var(--ox-nebula); }
+.cm-grupo { grid-column: 1 / -1; margin: 4px 0 -4px; font-size: 14px; font-weight: 500; color: var(--ox-muted); }
+.cm-grupo:not(:first-child) { margin-top: 10px; padding-top: 16px; border-top: 1px solid var(--ox-line); }
+.ox-props dt .ox-badge { font-weight: 500; }
+
 
 /* ---------- Tablero ---------- */
-.cm-tablero { display: grid; grid-template-columns: repeat(5, minmax(200px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 8px; }
-.cm-columna-tablero {
-  background: var(--ox-bg-2); border: 1px solid var(--ox-border); border-radius: var(--ox-radius);
-  padding: 10px; display: grid; gap: 10px; align-content: start; min-height: 300px;
-}
-.cm-columna-tablero.is-destino { border-color: var(--ox-accent); background: color-mix(in srgb, var(--ox-accent) 8%, var(--ox-bg-2)); }
-.cm-columna-cabeza { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px; }
-.cm-tarjetas { display: grid; gap: 8px; }
-.cm-tarjeta {
-  display: grid; gap: 6px; padding: 12px; border-radius: 12px; cursor: grab;
-  background: var(--ox-surface); border: 1px solid var(--ox-border);
-  color: var(--ox-text); text-decoration: none; font-size: 13px;
-}
-.cm-tarjeta:hover { border-color: var(--ox-accent); }
-.cm-tarjeta.is-arrastrando { opacity: .5; }
+.cm-tarjeta { cursor: grab; }
+.cm-tarjeta .ox-row { gap: 10px; font-size: 12.5px; color: var(--ox-muted); }
+.cm-tarjeta.is-arrastrando { opacity: .45; }
+/* Columna sobre la que se está por soltar una tarjeta */
+.cm-columna-tablero.is-destino { border-color: rgba(91, 157, 255, .5); background: rgba(91, 157, 255, .05); }
+
 
 /* ---------- Reportes ---------- */
-.cm-fila-grafico { display: grid; grid-template-columns: 130px 1fr 64px; gap: 10px; align-items: center; padding: 6px 0; font-size: 13px; }
-.cm-fila-grafico b { text-align: right; font-size: 12px; }
+.cm-fila-grafico { display: grid; grid-template-columns: 140px 1fr 64px; gap: 12px; align-items: center; padding: 7px 0; font-size: 13px; }
+.cm-fila-grafico b { text-align: right; font-size: 12.5px; font-weight: 500; }
+
 
 /* ---------- Pantallas chicas ---------- */
-@media (max-width: 1000px) {
-  .cm-ticket { grid-template-columns: 1fr; }
-  .cm-filtros { grid-template-columns: 1fr 1fr; }
-  .cm-filtros #fTexto { grid-column: 1 / -1; }
-}
 @media (max-width: 640px) {
-  .cm-formulario, .cm-filtros { grid-template-columns: 1fr; }
-  .cm-fila-grafico { grid-template-columns: 100px 1fr 56px; }
+  .cm-fila-grafico { grid-template-columns: 110px 1fr 56px; }
 }

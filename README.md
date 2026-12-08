@@ -1,9 +1,9 @@
-# ☄️ Comet — Helpdesk de soporte técnico
+# Comet: helpdesk de soporte técnico
 
 > Parte de **OrbitCX**, una suite de herramientas para Customer Experience.
 > Comet es el planeta de la *atención*: cada caso de un cliente es un ticket con su trayectoria, su prioridad y su reloj de SLA.
 
-**[Ver demo en vivo →](https://matias209.github.io/orbitcx-comet/)**
+**[Ver la demo en vivo](https://matias209.github.io/orbitcx-comet/)**
 
 ---
 
@@ -25,7 +25,7 @@ Un helpdesk donde cada caso queda registrado como ticket:
 
 ### Reglas del negocio
 
-- **SLA según prioridad:** Alta 4 h, Media 24 h, Baja 72 h. La barra se pone amarilla cuando queda menos del 25 % del tiempo y roja cuando vence.
+- **SLA según prioridad:** Alta 4 h, Media 24 h, Baja 72 h. La barra se pone ámbar cuando queda menos del 25 % del tiempo y roja cuando vence.
 - **"Esperando cliente" pausa el reloj:** el tiempo que se espera una respuesta del cliente no cuenta para el SLA.
 - **Cada cambio queda registrado** en la trayectoria del ticket, con autor y hora.
 - **Escalar** sube un nivel y pasa el ticket a "Escalado".
@@ -38,7 +38,7 @@ Un helpdesk donde cada caso queda registrado como ticket:
 - **localStorage** para guardar los tickets en el navegador (con un botón para restaurar los ejemplos)
 - **Drag and drop nativo de HTML5** para el tablero
 - **GitHub Pages** para publicarlo
-- **[OrbitCX UI](https://github.com/matias209/orbitcx-ui)**, el sistema de diseño compartido de la suite
+- **[OrbitCX UI](https://github.com/matias209/orbitcx-ui)**, el sistema de diseño compartido de la suite (versión `v2`)
 
 ## Cómo está organizado el código
 
@@ -80,13 +80,15 @@ Y se abre `http://localhost:8000/orbitcx-comet/`.
 
 ## La suite OrbitCX
 
-| Planeta | Qué hace |
-|---|---|
-| 🟣 **Nebula** | Base de conocimiento |
-| 🟠 **Comet** | Helpdesk de tickets con prioridad y SLA (este repo) |
-| 🔵 **Mission Control** | Panel de operación en tiempo real |
-| 🟡 **Constellation** | Puntaje y evaluación de agentes |
+| Módulo | Qué hace | Links |
+|---|---|---|
+| **Nebula** | Base de conocimiento | [Demo](https://matias209.github.io/orbitcx-nebula/) · [Código](https://github.com/matias209/orbitcx-nebula) |
+| **Comet** | Helpdesk de tickets con prioridad y SLA (este repo) | [Demo](https://matias209.github.io/orbitcx-comet/) · [Código](https://github.com/matias209/orbitcx-comet) |
+| **Mission Control** | Panel de supervisión del contact center | [Demo](https://matias209.github.io/orbitcx-mission-control/) · [Código](https://github.com/matias209/orbitcx-mission-control) |
+| **Constellation** | Puntaje y evaluación de agentes | [Demo](https://matias209.github.io/orbitcx-constellation/) · [Código](https://github.com/matias209/orbitcx-constellation) |
+
+La portada de la suite, con cómo se conectan los módulos, está en **[matias209.github.io/orbitcx-ui](https://matias209.github.io/orbitcx-ui/)**.
 
 ---
 
-Hecho por **Matías Samuel Díaz** · [Portfolio](https://matias209.github.io/portfolio/) · [LinkedIn](https://linkedin.com/in/matias-díaz-sánchez)
+Hecho por **Matías Samuel Díaz**. [Portfolio](https://matias209.github.io/portfolio/) | [LinkedIn](https://linkedin.com/in/matias-díaz-sánchez)

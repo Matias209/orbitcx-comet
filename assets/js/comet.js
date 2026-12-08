@@ -10,6 +10,9 @@
       están en comet-tickets.js; acá solo se arma la pantalla
       y se conectan los clics.
 
+   Las piezas de pantalla (tarjetas, tablas, tablero, línea de
+   tiempo) vienen de orbitcx-ui/v2. Ver orbitcx-ui/patrones.html.
+
    Orden del archivo:
      1. Utilidades de pantalla
      2. Lista de páginas (arma el menú)
@@ -27,6 +30,7 @@
    ========================================================= */
 
 const esc = OrbitCX.esc;
+const icono = OrbitCX.icono;
 const contenido = () => document.getElementById('contenido');
 
 function badgeEstado(idEstado) {
@@ -39,14 +43,27 @@ function badgePrioridad(idPrioridad) {
   return `<span class="ox-badge ${prioridad.clase}">${esc(prioridad.nombre)}</span>`;
 }
 
-/* Barra de SLA con su texto abajo. */
+/* Categoría con su ícono, ej: [wifi] Técnico */
+function textoCategoria(idCategoria) {
+  const categoria = buscarCategoria(idCategoria);
+  return `<span class="cm-categoria">${icono(categoria.icon)}${esc(categoria.nombre)}</span>`;
+}
+
+/* Color del borde de una fila o tarjeta: solo se marcan los
+   tickets que necesitan atención (en riesgo o vencidos). */
+function colorUrgencia(ticket) {
+  const sla = calcularSla(ticket);
+  return sla.estado === 'riesgo' || sla.estado === 'vencido' ? COLOR_SLA[sla.estado] : '';
+}
+
+/* Barra fina de SLA con su texto abajo. */
 function barraSla(ticket) {
   const sla = calcularSla(ticket);
   const color = COLOR_SLA[sla.estado];
   return `
     <div class="cm-sla">
-      <div class="ox-bar" style="--w:${sla.porcentaje}%;--c:${color}"><i></i></div>
-      <small style="color:${color}">${esc(textoSla(sla))}</small>
+      <div class="ox-bar" style="--w: ${sla.porcentaje}%; --c: ${color}"><i></i></div>
+      <small style="color: ${color}">${esc(textoSla(sla))}</small>
     </div>`;
 }
 
@@ -56,6 +73,16 @@ function opciones(lista, elegido, texto = item => item.nombre, valor = item => i
     const v = valor(item);
     return `<option value="${esc(v)}" ${v === elegido ? 'selected' : ''}>${esc(texto(item))}</option>`;
   }).join('');
+}
+
+/* Indicador con ícono y color (ver .ox-kpi en orbitcx-ui). */
+function indicador(titulo, nombreIcono, color, valor, detalle = '') {
+  return `
+    <div class="ox-kpi" style="--c: ${color}">
+      <small>${icono(nombreIcono)}${esc(titulo)}</small>
+      <b>${esc(valor)}</b>
+      ${detalle ? `<span class="ox-delta is-flat">${esc(detalle)}</span>` : ''}
+    </div>`;
 }
 
 function linkTicket(id) {
@@ -78,14 +105,15 @@ function porcentajeSlaCumplido(tickets) {
 
 /* =========================================================
    2. LISTA DE PÁGINAS
+   icon: nombre de un ícono de orbitcx-ui (ver OrbitCX.iconos)
    ========================================================= */
 
 const PAGINAS = [
-  { id: 'bandeja',  archivo: 'index.html',    icon: '📥', titulo: 'Bandeja',      enMenu: true },
-  { id: 'nuevo',    archivo: 'nuevo.html',    icon: '➕', titulo: 'Nuevo ticket', enMenu: true },
-  { id: 'tablero',  archivo: 'tablero.html',  icon: '🗂️', titulo: 'Tablero',      enMenu: true },
-  { id: 'reportes', archivo: 'reportes.html', icon: '📊', titulo: 'Reportes',     enMenu: true },
-  { id: 'ticket',   archivo: 'ticket.html',   icon: '🎫', titulo: 'Ticket',       enMenu: false }
+  { id: 'bandeja',  archivo: 'index.html',    icon: 'bandeja',  titulo: 'Bandeja',      enMenu: true },
+  { id: 'nuevo',    archivo: 'nuevo.html',    icon: 'mas',      titulo: 'Nuevo ticket', enMenu: true },
+  { id: 'tablero',  archivo: 'tablero.html',  icon: 'tablero',  titulo: 'Tablero',      enMenu: true },
+  { id: 'reportes', archivo: 'reportes.html', icon: 'reportes', titulo: 'Reportes',     enMenu: true },
+  { id: 'ticket',   archivo: 'ticket.html',   icon: 'ticket',   titulo: 'Ticket',       enMenu: false }
 ];
 
 function armarMenu() {
@@ -94,7 +122,7 @@ function armarMenu() {
   OrbitCX.shell({
     module: 'comet',
     title: 'Comet',
-    org: `${COMET.empresa} · ${COMET.area}`,
+    org: `${COMET.empresa}, ${COMET.area.toLowerCase()}`,
     nav: PAGINAS.filter(p => p.enMenu).map(pagina => ({
       icon: pagina.icon,
       label: pagina.titulo,
@@ -106,18 +134,17 @@ function armarMenu() {
 
 function armarEncabezado(titulo, bajada, acciones = '') {
   document.getElementById('encabezado').innerHTML = `
+    <button class="ox-btn ox-btn-secondary ox-menu-btn" type="button" data-ox-menu>${icono('menu')}Menú</button>
     <div class="ox-page-head">
       <div>
-        <button class="ox-btn ox-btn-secondary ox-menu-btn" type="button" data-ox-menu>☰ Menú</button>
-        <div class="ox-eyebrow">Comet · Helpdesk</div>
         <h1>${esc(titulo)}</h1>
         <p>${esc(bajada)}</p>
       </div>
-      <div class="ox-row">${acciones}</div>
+      ${acciones ? `<div class="ox-row">${acciones}</div>` : ''}
     </div>`;
 }
 
-const BOTON_NUEVO = '<a class="ox-btn ox-btn-primary" href="nuevo.html">+ Nuevo ticket</a>';
+const BOTON_NUEVO = `<a class="ox-btn ox-btn-primary" href="nuevo.html">${icono('mas')}Nuevo ticket</a>`;
 
 
 /* =========================================================
@@ -127,8 +154,13 @@ const BOTON_NUEVO = '<a class="ox-btn ox-btn-primary" href="nuevo.html">+ Nuevo 
 /* Lo que eligió el usuario en los filtros. */
 const filtros = { estado: 'activos', prioridad: '', categoria: '', agente: '', texto: '' };
 
+/* Un <select> de filtro, con su etiqueta oculta para lectores de pantalla. */
+function selectFiltro(id, etiqueta, opcionesHtml) {
+  return `<div class="ox-field"><label class="ox-sr" for="${id}">${etiqueta}</label><select id="${id}">${opcionesHtml}</select></div>`;
+}
+
 function paginaBandeja() {
-  armarEncabezado('Bandeja', 'Todos los tickets, ordenados por urgencia de SLA.', BOTON_NUEVO);
+  armarEncabezado('Bandeja', 'Todos los tickets, ordenados por lo que vence primero.', BOTON_NUEVO);
 
   const tickets = leerTickets();
   const activos = tickets.filter(esActivo);
@@ -137,24 +169,25 @@ function paginaBandeja() {
 
   const opcionesEstado = [
     { id: 'activos', nombre: 'Activos' },
-    { id: 'todos', nombre: 'Todos' },
+    { id: 'todos', nombre: 'Todos los estados' },
     ...COMET.estados
   ];
 
   return `
     <div class="ox-kpis">
-      <div class="ox-kpi"><small>Activos</small><b>${activos.length}</b></div>
-      <div class="ox-kpi"><small>En riesgo o vencidos</small><b style="color:var(--ox-danger)">${enRiesgo.length}</b></div>
-      <div class="ox-kpi"><small>Sin asignar</small><b style="color:var(--ox-warn)">${sinAsignar.length}</b></div>
-      <div class="ox-kpi"><small>SLA cumplido</small><b>${porcentajeSlaCumplido(tickets)}%</b></div>
+      ${indicador('Activos', 'bandeja', 'var(--ox-brand)', activos.length)}
+      ${indicador('En riesgo o vencidos', 'alerta', 'var(--ox-danger)', enRiesgo.length, 'Vencen pronto o ya vencieron')}
+      ${indicador('Sin asignar', 'usuario', 'var(--ox-warn)', sinAsignar.length)}
+      ${indicador('SLA cumplido', 'escudo', 'var(--ox-ok)', `${porcentajeSlaCumplido(tickets)}%`, 'Sobre los tickets resueltos')}
     </div>
 
-    <div class="cm-filtros">
-      <input class="ox-input" id="fTexto" type="search" placeholder="Buscar por número, asunto o cliente" value="${esc(filtros.texto)}">
-      <select class="ox-input" id="fEstado">${opciones(opcionesEstado, filtros.estado)}</select>
-      <select class="ox-input" id="fPrioridad"><option value="">Todas las prioridades</option>${opciones(COMET.prioridades, filtros.prioridad)}</select>
-      <select class="ox-input" id="fCategoria"><option value="">Todas las categorías</option>${opciones(COMET.categorias, filtros.categoria)}</select>
-      <select class="ox-input" id="fAgente"><option value="">Todos los agentes</option><option value="sin" ${filtros.agente === 'sin' ? 'selected' : ''}>Sin asignar</option>${opciones(COMET.agentes, filtros.agente)}</select>
+    <div class="ox-toolbar">
+      <label class="ox-search">${icono('buscar')}<span class="ox-sr">Buscar</span>
+        <input id="fTexto" type="search" placeholder="Buscar por número, asunto o cliente" value="${esc(filtros.texto)}"></label>
+      ${selectFiltro('fEstado', 'Estado', opciones(opcionesEstado, filtros.estado))}
+      ${selectFiltro('fPrioridad', 'Prioridad', `<option value="">Todas las prioridades</option>${opciones(COMET.prioridades, filtros.prioridad)}`)}
+      ${selectFiltro('fCategoria', 'Categoría', `<option value="">Todas las categorías</option>${opciones(COMET.categorias, filtros.categoria)}`)}
+      ${selectFiltro('fAgente', 'Agente', `<option value="">Todos los agentes</option><option value="sin" ${filtros.agente === 'sin' ? 'selected' : ''}>Sin asignar</option>${opciones(COMET.agentes, filtros.agente)}`)}
     </div>
 
     <div class="ox-table-wrap">
@@ -164,9 +197,9 @@ function paginaBandeja() {
       </table>
     </div>
 
-    <div class="ox-row" style="justify-content:space-between">
+    <div class="ox-row" style="justify-content: space-between">
       <small class="ox-muted" id="cantidadBandeja"></small>
-      <button class="ox-btn ox-btn-ghost" type="button" id="restaurar">Restaurar tickets de ejemplo</button>
+      <button class="ox-btn ox-btn-ghost is-small" type="button" id="restaurar">${icono('recargar')}Restaurar tickets de ejemplo</button>
     </div>`;
 }
 
@@ -201,18 +234,21 @@ function cumpleFiltros(ticket) {
 function mostrarFilasBandeja() {
   const tickets = leerTickets().filter(cumpleFiltros).sort(ordenarPorUrgencia);
 
-  document.getElementById('filasBandeja').innerHTML = tickets.map(ticket => `
-    <tr data-id="${esc(ticket.id)}">
-      <td><a class="ox-mono" href="${linkTicket(ticket.id)}">${esc(ticket.id)}</a></td>
-      <td><b>${esc(ticket.asunto)}</b><small class="cm-sub">${esc(ticket.cliente)} · ${esc(ticket.canal)}</small></td>
-      <td>${buscarCategoria(ticket.categoria).icon} ${esc(buscarCategoria(ticket.categoria).nombre)}</td>
-      <td>${badgePrioridad(ticket.prioridad)}</td>
-      <td>${ticket.agente ? esc(nombreAgente(ticket.agente)) : '<span class="ox-chip">Sin asignar</span>'}</td>
-      <td>${barraSla(ticket)}</td>
-      <td>${badgeEstado(ticket.estado)}</td>
-    </tr>`).join('') || '<tr><td colspan="7" class="ox-empty">No hay tickets con estos filtros.</td></tr>';
+  document.getElementById('filasBandeja').innerHTML = tickets.map(ticket => {
+    const color = colorUrgencia(ticket);
+    return `
+      <tr data-id="${esc(ticket.id)}"${color ? ` style="--c: ${color}"` : ''}>
+        <td class="ox-mono ox-muted">${esc(ticket.id)}</td>
+        <td><a href="${linkTicket(ticket.id)}">${esc(ticket.asunto)}</a><small class="cm-sub">${esc(ticket.cliente)}, por ${esc(ticket.canal.toLowerCase())}</small></td>
+        <td>${textoCategoria(ticket.categoria)}</td>
+        <td>${badgePrioridad(ticket.prioridad)}</td>
+        <td>${ticket.agente ? esc(nombreAgente(ticket.agente)) : '<span class="ox-muted">Sin asignar</span>'}</td>
+        <td>${barraSla(ticket)}</td>
+        <td>${badgeEstado(ticket.estado)}</td>
+      </tr>`;
+  }).join('') || `<tr><td colspan="7"><div class="ox-empty-state">${icono('bandeja')}<b>No hay tickets con estos filtros</b><p>Pruebe con otro estado o busque por el número de cliente.</p></div></td></tr>`;
 
-  document.getElementById('cantidadBandeja').textContent = `${tickets.length} tickets`;
+  document.getElementById('cantidadBandeja').textContent = `${tickets.length} ${tickets.length === 1 ? 'ticket' : 'tickets'}`;
 }
 
 function activarBandeja() {
@@ -248,74 +284,96 @@ function idDeLaUrl() {
   return new URLSearchParams(location.search).get('id');
 }
 
+/* Color del punto de cada evento en la línea de tiempo. */
+const COLOR_EVENTO = {
+  creado: 'var(--ox-brand)',
+  asignado: 'var(--ox-constellation)',
+  escalado: 'var(--ox-danger)',
+  comentario: 'var(--ox-text)'
+};
+
+/* Los comentarios se muestran como mensaje; los cambios
+   automáticos (estado, prioridad, asignación) como una línea. */
+function eventoDeLaTrayectoria(evento) {
+  const color = evento.interno ? 'var(--ox-warn)' : (COLOR_EVENTO[evento.tipo] || 'var(--ox-faint)');
+  const esMensaje = evento.tipo === 'comentario';
+  const etiqueta = evento.interno ? '<span class="ox-muted">nota interna</span>' : '';
+
+  return `
+    <li style="--c: ${color}">
+      <div class="ox-timeline-head"><b>${esc(evento.autor)}</b>${etiqueta}<time>${fechaYHora(evento.fecha)}</time></div>
+      ${esMensaje
+        ? `<div class="ox-timeline-body ${evento.interno ? 'is-note' : ''}">${esc(evento.texto)}</div>`
+        : `<div class="cm-evento-sistema">${esc(evento.texto)}</div>`}
+    </li>`;
+}
+
 function paginaTicket() {
   const ticket = buscarTicket(idDeLaUrl());
 
   if (!ticket) {
     armarEncabezado('Ticket no encontrado', 'Puede que el número esté mal o que se hayan restaurado los ejemplos.');
-    return '<a class="ox-btn ox-btn-secondary" href="index.html">← Volver a la bandeja</a>';
+    return `<a class="ox-btn ox-btn-secondary" href="index.html" style="justify-self: start">${icono('anterior')}Volver a la bandeja</a>`;
   }
 
-  armarEncabezado(`${ticket.id} · ${ticket.asunto}`, `${ticket.cliente} · ${ticket.numeroCliente} · creado ${haceCuanto(ticket.creado)} por ${ticket.canal.toLowerCase()}`,
-    '<a class="ox-btn ox-btn-secondary" href="index.html">← Bandeja</a>');
+  armarEncabezado(ticket.asunto, `${ticket.id}. Lo abrió ${ticket.cliente} por ${ticket.canal.toLowerCase()}, ${haceCuanto(ticket.creado)}.`,
+    `<a class="ox-btn ox-btn-secondary" href="index.html">${icono('anterior')}Bandeja</a>`);
 
   const sla = calcularSla(ticket);
+  const prioridad = buscarPrioridad(ticket.prioridad);
   const articulo = articuloSugerido(ticket);
-  const puedeEscalar = esActivo(ticket) && ticket.nivel !== COMET.niveles[COMET.niveles.length - 1];
+  const siguienteNivel = COMET.niveles[COMET.niveles.indexOf(ticket.nivel) + 1];
+  const puedeEscalar = esActivo(ticket) && Boolean(siguienteNivel);
 
   return `
-    <div class="cm-ticket">
-      <div class="cm-columna">
-        <section class="ox-card">
-          <div class="ox-row">${badgeEstado(ticket.estado)} ${badgePrioridad(ticket.prioridad)}
-            <span class="ox-chip">${buscarCategoria(ticket.categoria).icon} ${esc(buscarCategoria(ticket.categoria).nombre)}</span>
-            <span class="ox-chip">Nivel ${esc(ticket.nivel)}</span></div>
-          <p class="cm-descripcion">${esc(ticket.descripcion)}</p>
-        </section>
+    <div class="ox-split">
+      <section class="ox-card is-solid">
+        <div class="ox-row">${badgeEstado(ticket.estado)}${badgePrioridad(ticket.prioridad)}<span class="ox-chip">${textoCategoria(ticket.categoria)}</span><span class="ox-chip">Nivel ${esc(ticket.nivel)}</span></div>
+        <p class="cm-descripcion">${esc(ticket.descripcion)}</p>
 
-        <section class="ox-card">
-          <div class="ox-card-head"><h3>Trayectoria</h3><small class="ox-muted">${ticket.eventos.length} eventos</small></div>
-          <ol class="cm-trayectoria">
-            ${ticket.eventos.map(evento => `
-              <li class="cm-evento is-${esc(evento.tipo)} ${evento.interno ? 'is-interno' : ''}">
-                <div class="cm-evento-cabeza"><b>${esc(evento.autor)}</b>
-                  <span class="ox-mono">${fechaYHora(evento.fecha)}</span>
-                  ${evento.interno ? '<span class="ox-chip">Nota interna</span>' : ''}</div>
-                <div>${esc(evento.texto)}</div>
-              </li>`).join('')}
-          </ol>
+        <div class="ox-card-head cm-trayectoria-titulo"><h3>${icono('reloj')}Trayectoria</h3><small class="ox-muted">${ticket.eventos.length} eventos</small></div>
+        <ol class="ox-timeline">${ticket.eventos.map(eventoDeLaTrayectoria).join('')}</ol>
 
-          <form class="cm-comentar" id="formComentario">
-            <textarea class="ox-input" id="textoComentario" rows="3" placeholder="Escribí una respuesta o una nota..." required></textarea>
-            <div class="ox-row" style="justify-content:space-between">
-              <label class="cm-check"><input type="checkbox" id="esInterno"> Nota interna (no la ve el cliente)</label>
-              <button class="ox-btn ox-btn-primary" type="submit">Agregar comentario</button>
-            </div>
-          </form>
-        </section>
-      </div>
+        <form class="cm-comentar" id="formComentario">
+          <div class="ox-field">
+            <label for="textoComentario">Responder</label>
+            <textarea id="textoComentario" rows="3" placeholder="Escriba una respuesta para el cliente o una nota para el equipo" required></textarea>
+          </div>
+          <div class="ox-row" style="justify-content: space-between">
+            <label class="cm-check"><input type="checkbox" id="esInterno"> Nota interna (el cliente no la ve)</label>
+            <button class="ox-btn ox-btn-primary" type="submit">Agregar comentario</button>
+          </div>
+        </form>
+      </section>
 
-      <aside class="cm-columna">
+      <aside class="cm-costado">
         <section class="ox-card">
-          <div class="ox-card-head"><h3>SLA</h3><small class="ox-muted">${buscarPrioridad(ticket.prioridad).slaHoras} h para prioridad ${esc(buscarPrioridad(ticket.prioridad).nombre.toLowerCase())}</small></div>
+          <div class="ox-card-head"><h3>${icono('escudo')}SLA</h3><small class="ox-muted">${prioridad.slaHoras} h por ser prioridad ${esc(prioridad.nombre.toLowerCase())}</small></div>
           ${barraSla(ticket)}
-          ${sla.estado === 'pausado' ? '<p class="ox-muted cm-ayuda">El reloj está detenido mientras se espera al cliente.</p>' : ''}
+          ${sla.estado === 'pausado' ? '<p class="cm-ayuda">El reloj está detenido mientras se espera al cliente.</p>' : ''}
         </section>
 
         <form class="ox-card cm-gestion" id="formGestion">
-          <div class="ox-card-head"><h3>Gestión</h3></div>
+          <div class="ox-card-head"><h3>${icono('editar')}Gestión</h3></div>
           <div class="ox-field"><label for="gEstado">Estado</label><select id="gEstado">${opciones(COMET.estados, ticket.estado)}</select></div>
           <div class="ox-field"><label for="gPrioridad">Prioridad</label><select id="gPrioridad">${opciones(COMET.prioridades, ticket.prioridad)}</select></div>
           <div class="ox-field"><label for="gAgente">Agente</label>
             <select id="gAgente"><option value="">Sin asignar</option>${opciones(COMET.agentes, ticket.agente)}</select></div>
-          <button class="ox-btn ox-btn-secondary" type="submit">Guardar cambios</button>
-          <button class="ox-btn ox-btn-ghost" type="button" id="escalar" ${puedeEscalar ? '' : 'disabled'}>⬆️ Escalar a ${puedeEscalar ? COMET.niveles[COMET.niveles.indexOf(ticket.nivel) + 1] : 'otro nivel'}</button>
+          <dl class="ox-props">
+            <dt>Cliente</dt><dd>${esc(ticket.cliente)}</dd>
+            <dt>Número</dt><dd class="ox-mono">${esc(ticket.numeroCliente)}</dd>
+            <dt>Creado</dt><dd>${fechaYHora(ticket.creado)}</dd>
+          </dl>
+          <div class="ox-row">
+            <button class="ox-btn ox-btn-secondary" type="submit">Guardar cambios</button>
+            <button class="ox-btn ox-btn-ghost" type="button" id="escalar" ${puedeEscalar ? '' : 'disabled'}>${icono('escalar')}Escalar a ${puedeEscalar ? esc(siguienteNivel) : 'otro nivel'}</button>
+          </div>
         </form>
 
         ${articulo ? `
           <a class="ox-card cm-nebula" href="${esc(articulo.link)}">
-            <svg class="ox-planet"><use href="#p-nebula"/></svg>
-            <span><small>SUGERIDO DESDE NEBULA</small><b>${esc(articulo.titulo)}</b></span>
+            ${icono('libro')}
+            <span><small>Artículo sugerido de Nebula</small><b>${esc(articulo.titulo)}</b></span>
           </a>` : ''}
       </aside>
     </div>`;
@@ -360,7 +418,7 @@ function activarTicket() {
    ========================================================= */
 
 function paginaNuevo() {
-  armarEncabezado('Nuevo ticket', 'Registrá el caso del cliente. El SLA empieza a correr al crearlo.');
+  armarEncabezado('Nuevo ticket', 'Registre el caso del cliente. El SLA empieza a correr al crearlo.');
 
   const parametros = new URLSearchParams(location.search);
   const desdeNebula = parametros.get('nuevo') === '1';
@@ -369,28 +427,38 @@ function paginaNuevo() {
 
   return `
     ${desdeNebula ? `
-      <div class="cm-aviso-nebula"><svg class="ox-planet"><use href="#p-nebula"/></svg>
-        <span>Viene desde <b>Nebula</b>: la categoría y el asunto ya están cargados.</span></div>` : ''}
+      <div class="ox-item cm-aviso-nebula" style="--c: var(--ox-nebula)">${icono('libro')}
+        <span>Viene desde Nebula: la categoría y el asunto ya están cargados.</span></div>` : ''}
 
-    <form class="ox-card cm-formulario" id="formNuevo">
-      <div class="cm-grupo">Cliente</div>
-      <div class="ox-field"><label for="nCliente">Nombre y apellido</label><input id="nCliente" required maxlength="80"></div>
-      <div class="ox-field"><label for="nNumero">Número de cliente</label><input id="nNumero" placeholder="BT-00000" maxlength="12"></div>
-      <div class="ox-field"><label for="nCanal">Canal</label><select id="nCanal">${opciones(COMET.canales, 'WhatsApp', c => c, c => c)}</select></div>
+    <div class="ox-split">
+      <form class="ox-card is-solid ox-form" id="formNuevo">
+        <h3 class="cm-grupo">Cliente</h3>
+        <div class="ox-field"><label for="nCliente">Nombre y apellido</label><input id="nCliente" required maxlength="80"></div>
+        <div class="ox-field"><label for="nNumero">Número de cliente</label><input id="nNumero" placeholder="BT-00000" maxlength="12"></div>
+        <div class="ox-field"><label for="nCanal">Canal</label><select id="nCanal">${opciones(COMET.canales, 'WhatsApp', c => c, c => c)}</select></div>
 
-      <div class="cm-grupo">Caso</div>
-      <div class="ox-field"><label for="nCategoria">Categoría</label><select id="nCategoria">${opciones(COMET.categorias, categoria)}</select></div>
-      <div class="ox-field"><label for="nPrioridad">Prioridad</label><select id="nPrioridad">${opciones(COMET.prioridades, 'media', p => `${p.nombre} · SLA ${p.slaHoras} h`)}</select></div>
-      <div class="ox-field"><label for="nAgente">Asignar a</label><select id="nAgente"><option value="">Sin asignar</option>${opciones(COMET.agentes, '')}</select></div>
-      <div class="ox-field cm-ancho"><label for="nAsunto">Asunto</label><input id="nAsunto" required maxlength="90" value="${esc(asunto)}"></div>
-      <div class="ox-field cm-ancho"><label for="nDescripcion">Descripción</label>
-        <textarea id="nDescripcion" rows="4" required maxlength="600" placeholder="Qué pasó, desde cuándo y qué se probó"></textarea></div>
+        <h3 class="cm-grupo">Caso</h3>
+        <div class="ox-field"><label for="nCategoria">Categoría</label><select id="nCategoria">${opciones(COMET.categorias, categoria)}</select></div>
+        <div class="ox-field"><label for="nPrioridad">Prioridad</label><select id="nPrioridad">${opciones(COMET.prioridades, 'media', p => `${p.nombre} (SLA de ${p.slaHoras} h)`)}</select></div>
+        <div class="ox-field"><label for="nAgente">Asignar a</label><select id="nAgente"><option value="">Sin asignar</option>${opciones(COMET.agentes, '')}</select></div>
+        <div class="ox-field is-wide"><label for="nAsunto">Asunto</label><input id="nAsunto" required maxlength="90" value="${esc(asunto)}" placeholder="Qué le pasa al cliente, en una línea"></div>
+        <div class="ox-field is-wide"><label for="nDescripcion">Descripción</label>
+          <textarea id="nDescripcion" rows="4" required maxlength="600" placeholder="Qué pasó, desde cuándo y qué se probó"></textarea></div>
 
-      <div class="cm-ancho ox-row" style="justify-content:flex-end">
-        <a class="ox-btn ox-btn-ghost" href="index.html">Cancelar</a>
-        <button class="ox-btn ox-btn-primary" type="submit">Crear ticket</button>
-      </div>
-    </form>`;
+        <div class="ox-form-actions">
+          <a class="ox-btn ox-btn-secondary" href="index.html">Cancelar</a>
+          <button class="ox-btn ox-btn-primary" type="submit">Crear ticket</button>
+        </div>
+      </form>
+
+      <aside class="ox-card">
+        <div class="ox-card-head"><h3>${icono('reloj')}Tiempos de resolución</h3></div>
+        <dl class="ox-props">
+          ${COMET.prioridades.map(p => `<dt>${badgePrioridad(p.id)}</dt><dd>${p.slaHoras} horas</dd>`).join('')}
+        </dl>
+        <p class="cm-ayuda">El reloj se detiene mientras el ticket está esperando al cliente.</p>
+      </aside>
+    </div>`;
 }
 
 function activarNuevo() {
@@ -422,27 +490,30 @@ function activarNuevo() {
 /* "Cerrado" no aparece: el tablero muestra el trabajo del día. */
 const COLUMNAS_TABLERO = ['abierto', 'progreso', 'esperando', 'escalado', 'resuelto'];
 
+function tarjetaTablero(ticket) {
+  const color = colorUrgencia(ticket);
+  return `
+    <a class="ox-board-card cm-tarjeta" href="${linkTicket(ticket.id)}" draggable="true" data-id="${esc(ticket.id)}"${color ? ` style="--c: ${color}"` : ''}>
+      <b>${esc(ticket.asunto)}</b>
+      <div class="ox-row">${badgePrioridad(ticket.prioridad)}${textoCategoria(ticket.categoria)}</div>
+      ${barraSla(ticket)}
+      <footer><span class="ox-mono">${esc(ticket.id)}</span><span>${esc(nombreAgente(ticket.agente))}</span></footer>
+    </a>`;
+}
+
 function paginaTablero() {
-  armarEncabezado('Tablero', 'Arrastrá una tarjeta a otra columna para cambiar su estado.', BOTON_NUEVO);
+  armarEncabezado('Tablero', 'Arrastre una tarjeta a otra columna para cambiar su estado.', BOTON_NUEVO);
 
   const tickets = leerTickets().sort(ordenarPorUrgencia);
 
   return `
-    <div class="cm-tablero">
+    <div class="ox-board" style="--cols: ${COLUMNAS_TABLERO.length}">
       ${COLUMNAS_TABLERO.map(idEstado => {
         const deEstaColumna = tickets.filter(t => t.estado === idEstado);
         return `
-          <section class="cm-columna-tablero" data-estado="${idEstado}">
-            <div class="cm-columna-cabeza">${badgeEstado(idEstado)}<span class="ox-mono">${deEstaColumna.length}</span></div>
-            <div class="cm-tarjetas">
-              ${deEstaColumna.map(ticket => `
-                <a class="cm-tarjeta" href="${linkTicket(ticket.id)}" draggable="true" data-id="${esc(ticket.id)}">
-                  <div class="ox-row" style="justify-content:space-between"><span class="ox-mono ox-muted">${esc(ticket.id)}</span>${badgePrioridad(ticket.prioridad)}</div>
-                  <b>${esc(ticket.asunto)}</b>
-                  <small class="ox-muted">${esc(nombreAgente(ticket.agente))}</small>
-                  ${barraSla(ticket)}
-                </a>`).join('') || '<div class="ox-empty">Sin tickets</div>'}
-            </div>
+          <section class="ox-board-col cm-columna-tablero" data-estado="${idEstado}">
+            <header>${badgeEstado(idEstado)}<span class="ox-count">${deEstaColumna.length}</span></header>
+            ${deEstaColumna.map(tarjetaTablero).join('') || '<div class="ox-empty">Sin tickets</div>'}
           </section>`;
       }).join('')}
     </div>`;
@@ -482,14 +553,15 @@ function activarTablero() {
    Todo se calcula en el momento a partir de los tickets.
    ========================================================= */
 
-/* Una fila de gráfico: etiqueta, barra y valor. */
-function filaGrafico(etiqueta, valor, maximo, textoValor, color = 'var(--ox-accent)') {
+/* Una fila de gráfico: etiqueta, barra y valor.
+   "etiqueta" ya viene como HTML seguro (escapado o con ícono). */
+function filaGrafico(etiqueta, valor, maximo, textoValor, color = 'var(--ox-comet)') {
   const ancho = maximo ? (valor / maximo) * 100 : 0;
   return `
     <div class="cm-fila-grafico">
       <span>${etiqueta}</span>
-      <div class="ox-bar" style="--w:${ancho}%;--c:${color}"><i></i></div>
-      <b class="ox-mono">${esc(textoValor)}</b>
+      <div class="ox-bar" style="--w: ${ancho}%; --c: ${color}"><i></i></div>
+      <b>${esc(textoValor)}</b>
     </div>`;
 }
 
@@ -519,18 +591,18 @@ function paginaReportes() {
 
   return `
     <div class="ox-kpis">
-      <div class="ox-kpi"><small>Tickets</small><b>${tickets.length}</b></div>
-      <div class="ox-kpi"><small>Resueltos</small><b>${terminados.length}</b></div>
-      <div class="ox-kpi"><small>Tiempo medio de resolución</small><b>${esc(textoDuracion(tiempoMedio))}</b></div>
-      <div class="ox-kpi"><small>SLA cumplido</small><b>${porcentajeSlaCumplido(tickets)}%</b></div>
+      ${indicador('Tickets', 'ticket', 'var(--ox-brand)', tickets.length)}
+      ${indicador('Resueltos', 'check', 'var(--ox-ok)', terminados.length)}
+      ${indicador('Tiempo medio de resolución', 'reloj', 'var(--ox-nebula)', textoDuracion(tiempoMedio))}
+      ${indicador('SLA cumplido', 'escudo', 'var(--ox-constellation)', `${porcentajeSlaCumplido(tickets)}%`, 'Meta del equipo: 80%')}
     </div>
 
-    <div class="ox-grid" style="--min:320px">
+    <div class="ox-grid" style="--min: 320px">
       <section class="ox-card">
         <div class="ox-card-head"><h3>SLA cumplido por categoría</h3></div>
-        ${porCategoria.map(fila => filaGrafico(`${fila.categoria.icon} ${esc(fila.categoria.nombre)}`, fila.cumplido, 100,
-          fila.total ? `${fila.cumplido}%` : '—', fila.cumplido >= 80 ? 'var(--ox-ok)' : 'var(--ox-warn)')).join('')}
-        <p class="ox-muted cm-ayuda">Sobre los tickets ya resueltos. Meta del equipo: 80%.</p>
+        ${porCategoria.map(fila => filaGrafico(textoCategoria(fila.categoria.id), fila.cumplido, 100,
+          fila.total ? `${fila.cumplido}%` : '–', fila.cumplido >= 80 ? 'var(--ox-ok)' : 'var(--ox-warn)')).join('')}
+        <p class="cm-ayuda">Sobre los tickets ya resueltos. Meta del equipo: 80%.</p>
       </section>
 
       <section class="ox-card">
@@ -539,9 +611,9 @@ function paginaReportes() {
       </section>
 
       <section class="ox-card">
-        <div class="ox-card-head"><h3>Carga por agente</h3><small class="ox-muted">activos / resueltos</small></div>
+        <div class="ox-card-head"><h3>Carga por agente</h3><small class="ox-muted">Activos y resueltos</small></div>
         ${porAgente.map(fila => filaGrafico(esc(fila.agente.nombre), fila.activos + fila.resueltos, maximoAgente,
-          `${fila.activos} / ${fila.resueltos}`)).join('')}
+          `${fila.activos} y ${fila.resueltos}`)).join('')}
       </section>
     </div>`;
 }
@@ -575,7 +647,7 @@ function iniciar() {
   if (render.activar) render.activar();
 
   document.getElementById('pie').textContent =
-    `Comet v${COMET.version} · ${COMET.empresa} es una empresa ficticia: todos los datos son de ejemplo y se guardan solo en este navegador.`;
+    `Comet v${COMET.version}. ${COMET.empresa} es una empresa ficticia: todos los datos son de ejemplo y se guardan solo en este navegador. Imagen de fondo generada con IA.`;
 }
 
 iniciar();

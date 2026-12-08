@@ -18,18 +18,19 @@ const COMET = {
 
   empresa: 'Big Tower',
   area: 'Soporte técnico',
-  version: '1.0.0',
+  version: '2.0.0',
 
   /* ---------- Estados ----------
      activo:  cuenta como ticket abierto (bandeja y SLA)
-     pausa:   el reloj del SLA se detiene mientras está en este estado */
+     pausa:   el reloj del SLA se detiene mientras está en este estado
+     clase:   color del estado (clases de .ox-badge en orbitcx-ui) */
   estados: [
-    { id: 'abierto',   nombre: 'Abierto',           clase: '',          activo: true },
-    { id: 'progreso',  nombre: 'En progreso',       clase: 'is-warn',   activo: true },
-    { id: 'esperando', nombre: 'Esperando cliente', clase: 'is-accent', activo: true, pausa: true },
-    { id: 'escalado',  nombre: 'Escalado',          clase: 'is-danger', activo: true },
-    { id: 'resuelto',  nombre: 'Resuelto',          clase: 'is-ok',     activo: false },
-    { id: 'cerrado',   nombre: 'Cerrado',           clase: 'is-ok',     activo: false }
+    { id: 'abierto',   nombre: 'Abierto',           clase: 'is-neutral', activo: true },
+    { id: 'progreso',  nombre: 'En progreso',       clase: '',           activo: true },
+    { id: 'esperando', nombre: 'Esperando cliente', clase: 'is-warn',    activo: true, pausa: true },
+    { id: 'escalado',  nombre: 'Escalado',          clase: 'is-danger',  activo: true },
+    { id: 'resuelto',  nombre: 'Resuelto',          clase: 'is-ok',      activo: false },
+    { id: 'cerrado',   nombre: 'Cerrado',           clase: 'is-neutral', activo: false }
   ],
 
   /* ---------- Prioridades ----------
@@ -37,20 +38,21 @@ const COMET = {
   prioridades: [
     { id: 'alta',  nombre: 'Alta',  slaHoras: 4,  clase: 'is-danger' },
     { id: 'media', nombre: 'Media', slaHoras: 24, clase: 'is-warn' },
-    { id: 'baja',  nombre: 'Baja',  slaHoras: 72, clase: '' }
+    { id: 'baja',  nombre: 'Baja',  slaHoras: 72, clase: 'is-neutral' }
   ],
 
   /* ---------- Categorías ----------
      Los id son los mismos que usa Nebula para abrir tickets
      (?categoria=Tecnico). Si se cambia uno acá, hay que
-     cambiarlo también en orbitcx-nebula. */
+     cambiarlo también en orbitcx-nebula.
+     icon: nombre de un ícono de orbitcx-ui (ver OrbitCX.iconos) */
   categorias: [
-    { id: 'Tecnico',     nombre: 'Técnico',     icon: '📶' },
-    { id: 'Campo',       nombre: 'Campo',       icon: '🛠️' },
-    { id: 'Facturacion', nombre: 'Facturación', icon: '🧾' },
-    { id: 'Movil',       nombre: 'Móvil',       icon: '📱' },
-    { id: 'Calidad',     nombre: 'Calidad',     icon: '⭐' },
-    { id: 'Redes',       nombre: 'Redes',       icon: '💬' }
+    { id: 'Tecnico',     nombre: 'Técnico',     icon: 'wifi' },
+    { id: 'Campo',       nombre: 'Campo',       icon: 'herramienta' },
+    { id: 'Facturacion', nombre: 'Facturación', icon: 'documento' },
+    { id: 'Movil',       nombre: 'Móvil',       icon: 'telefono' },
+    { id: 'Calidad',     nombre: 'Calidad',     icon: 'estrella' },
+    { id: 'Redes',       nombre: 'Redes',       icon: 'canales' }
   ],
 
   canales: ['WhatsApp', 'Teléfono', 'Mail', 'Redes sociales'],
