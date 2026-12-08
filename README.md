@@ -5,6 +5,8 @@
 
 **[Ver la demo en vivo](https://matias209.github.io/orbitcx-comet/)**
 
+![Captura de la bandeja de Comet](docs/captura.webp)
+
 ---
 
 ## El problema
